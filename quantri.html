@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản Trị Hệ Thống - EPL News VN</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+    <div class="top-bar">
+        <span>Hệ thống quản trị nội dung <b>EPL NEWS VN CMS</b></span>
+        <span>Quyền hạn: <b>Quản trị viên (Admin)</b></span>
+    </div>
+    <nav class="navbar">
+        <a href="trangchu.html" class="logo">EPL ADMIN <span>CMS</span></a>
+        <ul class="nav-links">
+            <li><a href="trangchu.html">← Xem Website</a></li>
+            <li><a href="tintuc.html">Tin tức</a></li>
+            <li><a href="lichthidau.html">Lịch thi đấu</a></li>
+            <li><a href="bangxephang.html">Bảng xếp hạng</a></li>
+            <li><a href="tuyentrachvien.html">Tuyển trạch viên</a></li>
+            <li><a href="quantri.html" class="active">Quản trị</a></li>
+        </ul>
+        <div class="nav-actions">
+            <a href="nguoidung.html" class="nav-user-btn">
+                <span class="nav-user-avatar">AD</span>
+                <span class="nav-user-text">Admin</span>
+            </a>
+        </div>
+    </nav>
+</header>
+
+<div class="admin-layout">
+    <aside class="admin-sidebar">
+        <div class="admin-brand">BẢNG ĐIỀU KHIỂN</div>
+        <button class="admin-nav-btn active" onclick="switchAdminTab('dashboard', this)">📊 Tổng quan hệ thống</button>
+        <button class="admin-nav-btn" onclick="switchAdminTab('news', this)">📰 Quản lý bài viết</button>
+        <button class="admin-nav-btn" onclick="switchAdminTab('matches', this)">⚽ Cập nhật tỷ số</button>
+        <button class="admin-nav-btn" onclick="switchAdminTab('comments', this)">💬 Kiểm duyệt bình luận</button>
+        <hr class="admin-divider">
+        <button class="admin-nav-btn btn-reset-data" onclick="resetDefaultData()">🔄 Khôi phục dữ liệu gốc</button>
+    </aside>
+
+    <main class="admin-main">
+        <!-- TAB 1: TỔNG QUAN -->
+        <section id="admin-tab-dashboard" class="admin-tab-content active">
+            <div class="section-header">
+                <h2>Tổng quan hoạt động</h2>
+            </div>
+
+            <div class="admin-stats-grid">
+                <div class="stat-box">
+                    <span class="stat-label">Tổng bài viết</span>
+                    <b class="stat-number" id="adminStatNews">0</b>
+                    <span class="stat-sub">Đang hiển thị công khai</span>
+                </div>
+                <div class="stat-box" style="border-left-color: var(--pl-green);">
+                    <span class="stat-label">Số trận đấu (V12 - V13)</span>
+                    <b class="stat-number" id="adminStatMatches">0</b>
+                    <span class="stat-sub">Mùa giải 2026/27</span>
+                </div>
+                <div class="stat-box" style="border-left-color: var(--pl-blue);">
+                    <span class="stat-label">Tổng bình luận</span>
+                    <b class="stat-number" id="adminStatComments">0</b>
+                    <span class="stat-sub">Tương tác từ độc giả</span>
+                </div>
+                <div class="stat-box" style="border-left-color: #ff9900;">
+                    <span class="stat-label">Câu lạc bộ</span>
+                    <b class="stat-number">20</b>
+                    <span class="stat-sub">Premier League</span>
+                </div>
+            </div>
+
+            <div class="widget">
+                <div class="widget-title">
+                    <span>Bài viết mới xuất bản gần đây</span>
+                    <button class="btn-admin-sm" onclick="switchAdminTab('news', document.querySelectorAll('.admin-nav-btn')[1])">+ Đăng bài mới</button>
+                </div>
+                <div class="table-card" style="box-shadow: none;">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Tiêu đề bài viết</th>
+                                <th>Chuyên mục</th>
+                                <th>CLB</th>
+                                <th>Bình luận</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminRecentNewsBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: QUẢN LÝ BÀI VIẾT -->
+        <section id="admin-tab-news" class="admin-tab-content">
+            <div class="section-header">
+                <h2 id="adminNewsFormTitle">Đăng bài viết tin tức mới</h2>
+            </div>
+
+            <div class="widget">
+                <form class="profile-form" id="adminNewsForm" onsubmit="adminAddNews(event)">
+                    <input type="hidden" id="adminNewsEditId" value="">
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="adminNewsTitle">Tiêu đề bài viết *</label>
+                            <input type="text" id="adminNewsTitle" placeholder="Nhập tiêu đề tin tức bóng đá..." required>
+                        </div>
+                        <div class="form-group">
+                            <label for="adminNewsClub">Câu lạc bộ liên quan *</label>
+                            <select id="adminNewsClub"></select>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="adminNewsCat">Chuyên mục *</label>
+                            <select id="adminNewsCat">
+                                <option value="Tin nóng">Tin nóng</option>
+                                <option value="Nhận định">Nhận định</option>
+                                <option value="Chấn thương">Chấn thương</option>
+                                <option value="Hậu trường">Hậu trường</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="adminNewsImage">Hình ảnh đại diện *</label>
+                            <input type="text" id="adminNewsImage" placeholder="Nhập tên tệp ảnh hoặc đường dẫn URL..." autocomplete="off" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="adminNewsVideo">Video Highlight (URL YouTube hoặc tên tệp .mp4 - tùy chọn)</label>
+                        <input type="text" id="adminNewsVideo" placeholder="VD: https://www.youtube.com/watch?v=... hoặc highlight.mp4" autocomplete="off">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="adminNewsExcerpt">Mô tả ngắn (Tóm tắt) *</label>
+                        <input type="text" id="adminNewsExcerpt" placeholder="Tóm tắt nội dung chính trong 1-2 câu..." required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="adminNewsContent">Nội dung chi tiết bài viết *</label>
+                        <textarea id="adminNewsContent" rows="4" placeholder="Nhập toàn bộ nội dung bài báo..." required></textarea>
+                    </div>
+
+                    <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+                        <button type="submit" id="adminNewsSubmitBtn" class="btn-save-profile">+ Xuất bản bài viết</button>
+                        <button type="button" id="adminNewsCancelBtn" onclick="cancelEditNews()" style="display: none; padding: 11px 18px; border: 1px solid #ccc; background: var(--bg-light); color: var(--text-dark); border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer;">Hủy chỉnh sửa</button>
+                        <span id="adminNewsMsg" class="save-msg">✔ Đã đăng bài viết thành công!</span>
+                    </div>
+                </form>
+            </div>
+
+            <div class="section-header">
+                <h2>Danh sách tất cả bài viết</h2>
+            </div>
+            <div class="widget">
+                <div class="table-card" style="box-shadow: none;">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Ảnh</th>
+                                <th>Tiêu đề</th>
+                                <th>Chuyên mục</th>
+                                <th>CLB</th>
+                                <th>Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminAllNewsBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: CẬP NHẬT TỶ SỐ -->
+        <section id="admin-tab-matches" class="admin-tab-content">
+            <div class="section-header">
+                <h2>Cập nhật kết quả & giờ thi đấu</h2>
+            </div>
+
+            <div class="round-tabs">
+                <button class="round-btn active" onclick="switchAdminRound('v12', this)">Vòng 12</button>
+                <button class="round-btn" onclick="switchAdminRound('v13', this)">Vòng 13</button>
+            </div>
+
+            <div class="widget">
+                <div id="adminMatchesContainer"></div>
+            </div>
+        </section>
+
+        <!-- TAB 4: KIỂM DUYỆT BÌNH LUẬN -->
+        <section id="admin-tab-comments" class="admin-tab-content">
+            <div class="section-header">
+                <h2>Quản lý & kiểm duyệt bình luận độc giả</h2>
+            </div>
+
+            <div class="widget">
+                <div class="table-card" style="box-shadow: none;">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Người gửi</th>
+                                <th>Nội dung bình luận</th>
+                                <th>Thuộc bài viết</th>
+                                <th>Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminCommentsBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>

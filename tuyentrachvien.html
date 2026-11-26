@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trung Tâm Tuyển Trạch - EPL News VN</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+    <div class="top-bar">
+        <span>Mùa giải <b>2026/27</b> • Mạng lưới tuyển trạch Ngoại Hạng Anh</span>
+        <div class="top-bar-right">
+            <span>Cập nhật dữ liệu chuyển nhượng & tiềm năng</span>
+            <a href="quantri.html" class="top-admin-link">⚙️ Quản trị</a>
+        </div>
+    </div>
+    <nav class="navbar">
+        <a href="trangchu.html" class="logo">EPL NEWS <span>VN</span></a>
+        <ul class="nav-links">
+            <li><a href="trangchu.html">Trang chủ</a></li>
+            <li><a href="tintuc.html">Tin tức</a></li>
+            <li><a href="lichthidau.html">Lịch thi đấu</a></li>
+            <li><a href="bangxephang.html">Bảng xếp hạng</a></li>
+            <li><a href="doibong.html">Đội bóng</a></li>
+            <li><a href="tuyentrachvien.html" class="active">Tuyển trạch viên</a></li>
+        </ul>
+        <div class="nav-actions">
+            <div class="nav-search">
+                <input type="text" id="globalSearchInput" placeholder="Tìm tin tức, CLB..." autocomplete="off">
+                <button onclick="submitGlobalSearch()" title="Tìm kiếm">🔍</button>
+                <div class="search-dropdown" id="searchDropdown"></div>
+            </div>
+            <a href="nguoidung.html" class="nav-user-btn" id="navUserBtn">
+                <span class="nav-user-avatar" id="navUserAvatar">VL</span>
+                <span class="nav-user-text" id="navUserName">Văn Long</span>
+            </a>
+        </div>
+    </nav>
+</header>
+
+<div class="page-banner">
+    <div class="page-banner-inner">
+        <h1>Trung Tâm Tuyển Trạch Viên</h1>
+        <p>Theo dõi hồ sơ mục tiêu chuyển nhượng, chỉ số chuyên môn và đề xuất tài năng mới</p>
+    </div>
+</div>
+
+<div class="container">
+    <div class="filter-bar">
+        <div class="cat-buttons">
+            <button class="cat-btn active" onclick="filterScouts('all', this)">Tất cả vị trí</button>
+            <button class="cat-btn" onclick="filterScouts('Tiền đạo', this)">Tiền đạo</button>
+            <button class="cat-btn" onclick="filterScouts('Tiền vệ', this)">Tiền vệ</button>
+            <button class="cat-btn" onclick="filterScouts('Hậu vệ', this)">Hậu vệ</button>
+            <button class="cat-btn" onclick="filterScouts('Thủ môn', this)">Thủ môn</button>
+        </div>
+        <input type="text" class="search-box" id="scoutSearchInput" onkeyup="searchScouts()" placeholder="Tìm tên cầu thủ, CLB...">
+    </div>
+
+    <div class="grid-2-1">
+        <!-- CỘT TRÁI: HỒ SƠ MỤC TIÊU -->
+        <div>
+            <div class="section-header">
+                <h2>Hồ sơ mục tiêu nổi bật</h2>
+            </div>
+            <div class="scout-grid" id="scoutContainer"></div>
+        </div>
+
+        <!-- CỘT PHẢI: GỬI / SỬA BÁO CÁO TUYỂN TRẠCH -->
+        <div>
+            <div class="section-header">
+                <h2 id="scoutFormTitle">Gửi báo cáo tuyển trạch</h2>
+            </div>
+            <div class="widget">
+                <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 14px;">
+                    Đề xuất tài năng trẻ hoặc cập nhật hồ sơ mục tiêu chuyển nhượng trong cơ sở dữ liệu tuyển trạch.
+                </p>
+                <form class="profile-form" id="scoutForm" onsubmit="addScoutReport(event)">
+                    <input type="hidden" id="scoutEditId" value="">
+
+                    <div class="form-group">
+                        <label for="scoutPlayerName">Tên cầu thủ *</label>
+                        <input type="text" id="scoutPlayerName" placeholder="VD: Florian Wirtz" required>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="scoutPosition">Vị trí *</label>
+                            <select id="scoutPosition">
+                                <option value="Tiền đạo">Tiền đạo</option>
+                                <option value="Tiền vệ">Tiền vệ</option>
+                                <option value="Hậu vệ">Hậu vệ</option>
+                                <option value="Thủ môn">Thủ môn</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="scoutAge">Tuổi *</label>
+                            <input type="number" id="scoutAge" min="15" max="40" value="21" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="scoutCurrentClub">CLB hiện tại *</label>
+                            <input type="text" id="scoutCurrentClub" placeholder="VD: Bayer Leverkusen" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="scoutValue">Định giá (triệu bảng) *</label>
+                            <input type="text" id="scoutValue" placeholder="VD: 85M £" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="scoutTargetClubs">CLB Ngoại Hạng Anh quan tâm *</label>
+                        <input type="text" id="scoutTargetClubs" placeholder="VD: Man City, Liverpool, Arsenal" required>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="scoutRating">Điểm tiềm năng (1 - 100) *</label>
+                            <input type="number" id="scoutRating" min="50" max="99" value="88" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="scoutImage">Ảnh cầu thủ</label>
+                            <input type="text" id="scoutImage" placeholder="Tên tệp ảnh hoặc URL..." autocomplete="off">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="scoutNote">Đánh giá chuyên môn *</label>
+                        <textarea id="scoutNote" rows="3" placeholder="Nhận xét điểm mạnh, phong cách thi đấu..." required></textarea>
+                    </div>
+
+                    <button type="submit" id="scoutSubmitBtn" class="btn-save-profile" style="width: 100%;">+ Lưu báo cáo tuyển trạch</button>
+                    <button type="button" id="scoutCancelBtn" class="btn-scout-cancel" style="display: none;" onclick="cancelEditScout()">Hủy chỉnh sửa</button>
+                    <span id="scoutSaveMsg" class="save-msg" style="text-align: center;">✔ Đã lưu hồ sơ cầu thủ!</span>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL ĐỌC BÀI VIẾT KHI TÌM KIẾM NHANH -->
+<div class="modal" id="articleModal" onclick="if(event.target===this) closeModal()">
+    <div class="modal-content">
+        <span class="close-btn" onclick="closeModal()">&times;</span>
+        <div class="modal-top-bar">
+            <div class="news-tag" id="modalTag"></div>
+            <button class="btn-bookmark" id="modalBookmarkBtn" onclick="toggleSaveCurrentArticle()">🔖 Lưu bài viết</button>
+        </div>
+        <h2 id="modalTitle" style="color:var(--pl-purple); margin: 8px 0 10px;"></h2>
+        <div style="font-size:13px; color:#777;" id="modalMeta"></div>
+        <img id="modalCover" class="modal-cover" src="" alt="Ảnh minh họa">
+        <div id="modalVideoBox" class="modal-video-box" style="display:none;"></div>
+        <div id="modalBody" style="font-size:15px; line-height:1.75; color:#333;"></div>
+
+        <div class="comment-section">
+            <h4 style="color:var(--pl-purple); margin-bottom:12px;">Bình luận của độc giả</h4>
+            <form class="comment-form" onsubmit="addComment(event)">
+                <input type="text" id="commentName" placeholder="Tên hiển thị của bạn..." required>
+                <textarea id="commentText" rows="2" placeholder="Nhập bình luận của bạn về trận đấu / bài viết..." required></textarea>
+                <button type="submit">Gửi bình luận</button>
+            </form>
+            <div id="commentList"></div>
+        </div>
+    </div>
+</div>
+
+<footer>
+    <div class="footer-grid">
+        <div>
+            <h4>EPL NEWS VN</h4>
+            <p style="font-size:14px;">Chuyên trang tin tức, lịch thi đấu và tuyển trạch Ngoại Hạng Anh.</p>
+        </div>
+        <div>
+            <h4>Chuyên mục</h4>
+            <ul>
+                <li><a href="tintuc.html">Tin nóng 24/7</a></li>
+                <li><a href="lichthidau.html">Lịch thi đấu & Kết quả</a></li>
+                <li><a href="bangxephang.html">Bảng xếp hạng</a></li>
+                <li><a href="tuyentrachvien.html">Tuyển trạch viên</a></li>
+            </ul>
+        </div>
+        <div>
+            <h4>Hệ thống</h4>
+            <ul>
+                <li><a href="nguoidung.html">Tài khoản cá nhân</a></li>
+                <li><a href="quantri.html">Quản trị nội dung (CMS)</a></li>
+            </ul>
+        </div>
+    </div>
+    <div class="copyright">© 2026 EPL News VN.</div>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>

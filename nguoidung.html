@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tài Khoản Người Dùng - EPL News VN</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+   <div class="top-bar">
+        <span>Mùa giải <b>2026/27</b> • Cập nhật liên tục 24/7</span>
+        <div class="top-bar-right">
+            <span>Vòng 12 • Premier League</span>
+            <a href="quantri.html" class="top-admin-link">⚙️ Quản trị</a>
+        </div>
+    </div>
+    <nav class="navbar">
+        <a href="trangchu.html" class="logo">EPL NEWS <span>VN</span></a>
+        <ul class="nav-links">
+            <li><a href="trangchu.html">Trang chủ</a></li>
+            <li><a href="tintuc.html">Tin tức</a></li>
+            <li><a href="lichthidau.html">Lịch thi đấu</a></li>
+            <li><a href="bangxephang.html">Bảng xếp hạng</a></li>
+            <li><a href="doibong.html">Đội bóng</a></li>
+            <li><a href="chuyennhuong.html">Chuyển nhượng</a></li>
+            <li><a href="tuyentrachvien.html">Tuyển trạch viên</a></li>
+        </ul>
+        <div class="nav-actions">
+            <div class="nav-search">
+                <input type="text" id="globalSearchInput" placeholder="Tìm tin tức, CLB..." autocomplete="off">
+                <button type="button" onclick="submitGlobalSearch()">🔍</button>
+                <div class="search-dropdown" id="searchDropdown"></div>
+            </div>
+            <a href="nguoidung.html" class="nav-user-btn active" id="navUserBtn" title="Trang cá nhân">
+                <span class="nav-user-avatar" id="navUserAvatar">👤</span>
+                <span class="nav-user-text" id="navUserName">Tài khoản</span>
+            </a>
+        </div>
+    </nav>
+</header>
+
+<section class="page-banner">
+    <div class="page-banner-inner">
+        <h1>HỒ SƠ NGƯỜI DÙNG</h1>
+        <p>Quản lý thông tin cá nhân, câu lạc bộ yêu thích, bài viết đã lưu và cài đặt thông báo</p>
+    </div>
+</section>
+
+<main class="container profile-layout">
+    <aside>
+        <div class="widget profile-card">
+            <div class="profile-avatar" id="displayAvatar">PL</div>
+            <h2 class="profile-name" id="displayName">Độc giả Premier League</h2>
+            <p class="profile-email" id="displayEmail">fanbongda@eplnews.vn</p>
+            <div class="fav-club-tag" id="displayFavClub">CLB yêu thích: Arsenal</div>
+
+            <div class="profile-stats">
+                <div>
+                    <b id="statSavedCount">2</b>
+                    <span>Tin đã lưu</span>
+                </div>
+                <div>
+                    <b id="statCommentCount">3</b>
+                    <span>Bình luận</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="widget profile-menu">
+            <button class="profile-tab-btn active" onclick="switchProfileTab('info', this)">👤 Thông tin cá nhân</button>
+            <button class="profile-tab-btn" onclick="switchProfileTab('saved', this)">🔖 Bài viết đã lưu</button>
+            <button class="profile-tab-btn" onclick="switchProfileTab('comments', this)">💬 Lịch sử bình luận</button>
+            <button class="profile-tab-btn" onclick="switchProfileTab('settings', this)">🔔 Cài đặt thông báo</button>
+        </div>
+    </aside>
+
+    <div>
+        <div id="tab-info" class="profile-tab-content active">
+            <div class="widget">
+                <div class="section-header">
+                    <h2>Cập nhật thông tin cá nhân</h2>
+                </div>
+                <form class="profile-form" onsubmit="saveUserProfile(event)">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="inputFullName">Họ và tên hiển thị</label>
+                            <input type="text" id="inputFullName" value="Độc giả Premier League" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="inputEmail">Địa chỉ Email</label>
+                            <input type="email" id="inputEmail" value="fanbongda@eplnews.vn" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="inputFavClub">Câu lạc bộ Ngoại Hạng Anh yêu thích</label>
+                            <select id="inputFavClub"></select>
+                        </div>
+                        <div class="form-group">
+                            <label for="inputPhone">Số điện thoại</label>
+                            <input type="text" id="inputPhone" placeholder="Nhập số điện thoại...">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="inputBio">Giới thiệu bản thân</label>
+                        <textarea id="inputBio" rows="3" placeholder="Chia sẻ đôi chút về niềm đam mê bóng đá của bạn...">Fan trung thành của giải Ngoại Hạng Anh từ năm 2015.</textarea>
+                    </div>
+
+                    <div style="display: flex; align-items: center; gap: 15px; margin-top: 10px;">
+                        <button type="submit" class="btn-save-profile">Lưu thay đổi</button>
+                        <span id="saveStatusMsg" class="save-msg">✔ Đã lưu thông tin thành công!</span>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div id="tab-saved" class="profile-tab-content">
+            <div class="widget">
+                <div class="section-header">
+                    <h2>Bài viết đã lưu</h2>
+                </div>
+                <div id="savedArticlesList"></div>
+            </div>
+        </div>
+
+        <div id="tab-comments" class="profile-tab-content">
+            <div class="widget">
+                <div class="section-header">
+                    <h2>Bình luận gần đây của bạn</h2>
+                </div>
+                <div id="userCommentsList"></div>
+            </div>
+        </div>
+
+        <div id="tab-settings" class="profile-tab-content">
+            <div class="widget">
+                <div class="section-header">
+                    <h2>Tùy chỉnh thông báo trận đấu & tin tức</h2>
+                </div>
+                <div class="setting-item">
+                    <div>
+                        <h4>Thông báo tỷ số trực tiếp (Live Score)</h4>
+                        <p>Nhận cập nhật bàn thắng và thẻ phạt ngay khi trận đấu diễn ra.</p>
+                    </div>
+                    <input type="checkbox" class="toggle-switch" checked>
+                </div>
+                <div class="setting-item">
+                    <div>
+                        <h4>Tin nóng về CLB yêu thích</h4>
+                        <p>Ưu tiên hiển thị tin tức, chấn thương và đội hình ra sân của đội bóng bạn chọn.</p>
+                    </div>
+                    <input type="checkbox" class="toggle-switch" checked>
+                </div>
+                <div class="setting-item">
+                    <div>
+                        <h4>Bản tin chuyển nhượng cuối ngày</h4>
+                        <p>Tổng hợp các thương vụ đã hoàn tất và tin đồn đáng chú ý lúc 20:00 hằng ngày.</p>
+                    </div>
+                    <input type="checkbox" class="toggle-switch">
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<div class="modal" id="articleModal">
+    <div class="modal-content">
+        <span class="close-btn" onclick="closeModal()">&times;</span>
+        <div class="modal-top-bar">
+            <span id="modalTag" class="hero-badge" style="margin-bottom: 0;"></span>
+            <button type="button" id="modalBookmarkBtn" class="btn-bookmark" onclick="toggleSaveCurrentArticle()">🔖 Lưu bài viết</button>
+        </div>
+        <h2 id="modalTitle" style="margin: 10px 0 6px; color: var(--pl-purple);"></h2>
+        <p id="modalMeta" style="font-size: 13px; color: #777;"></p>
+        <img id="modalCover" class="modal-cover" src="" alt="Ảnh bài viết">
+        <div id="modalBody" style="line-height: 1.8; font-size: 15px;"></div>
+
+        <div class="comment-section">
+            <h3 style="color: var(--pl-purple); margin-bottom: 12px;">Bình luận của bạn đọc</h3>
+            <form class="comment-form" onsubmit="addComment(event)">
+                <input type="text" id="commentName" placeholder="Tên của bạn..." required>
+                <textarea id="commentText" rows="2" placeholder="Nhập bình luận về bài viết..." required></textarea>
+                <button type="submit">Gửi bình luận</button>
+            </form>
+            <div id="commentList"></div>
+        </div>
+    </div>
+</div>
+
+<footer>
+    <div class="copyright">© 2026 EPL News VN - Trang quản lý tài khoản người dùng.</div>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Chạy Website bằng Chrome",
+            "type": "chrome",
+            "request": "launch",
+            "url": "http://127.0.0.1:5500/${relativeFile}",
+            "webRoot": "${workspaceFolder}",
+            "runtimeExecutable": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+            "userDataDir": "${workspaceFolder}\\.vscode\\chrome-debug-new"
+        }
+    ]
+}
