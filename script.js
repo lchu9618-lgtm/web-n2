@@ -1,4 +1,4 @@
-// ================= HỆ THỐNG TÀI KHOẢN & PHÂN QUYỀN (4 VAI TRÒ) =================
+// ================= HỆ THỐNG TÀI KHOẢN & PHÂN QUYỀN (2 VAI TRÒ: QUẢN TRỊ VIÊN & ĐỘC GIẢ) =================
 const defaultUsersList = [
     {
         id: 1,
@@ -12,48 +12,41 @@ const defaultUsersList = [
     },
     {
         id: 2,
-        name: "Biên tập viên",
-        email: "editor@plvn.vn",
-        password: "123456",
-        role: "editor",
-        favClub: "Man City",
-        phone: "0902 345 678",
-        bio: "Phụ trách tin nóng, nhận định chiến thuật Premier League."
-    },
-    {
-        id: 3,
-        name: "Thành viên VIP",
-        email: "vip@plvn.vn",
-        password: "123456",
-        role: "vip",
-        favClub: "Liverpool",
-        phone: "0903 456 789",
-        bio: "Độc giả VIP theo dõi phân tích chuyên sâu Ngoại Hạng Anh."
-    },
-    {
-        id: 4,
         name: "Văn Long",
         email: "user@plvn.vn",
         password: "123456",
         role: "user",
         favClub: "Arsenal",
         phone: "0988 123 456",
-        bio: "Người hâm mộ bóng đá Ngoại Hạng Anh."
+        bio: "Độc giả hâm mộ bóng đá Ngoại Hạng Anh."
     }
 ];
 
 const roleMetaMap = {
-    admin: { label: "Admin", badge: "ADMIN", bg: "#ff2882", color: "#ffffff" },
-    editor: { label: "Biên tập viên", badge: "EDITOR", bg: "#0096c7", color: "#ffffff" },
-    vip: { label: "Thành viên VIP", badge: "VIP", bg: "#fcbf49", color: "#240028" },
-    user: { label: "Độc giả thường", badge: "USER", bg: "#00ff87", color: "#37003c" }
+    admin: { label: "Quản trị viên", badge: "ADMIN", bg: "#ff2882", color: "#ffffff" },
+    user: { label: "Độc giả", badge: "ĐỘC GIẢ", bg: "#00ff87", color: "#37003c" }
 };
 
-let usersList = JSON.parse(localStorage.getItem('epl_users_list')) || defaultUsersList;
+let rawUsersList = JSON.parse(localStorage.getItem('epl_users_list'));
+let usersList = Array.isArray(rawUsersList)
+    ? rawUsersList
+        .filter(u => u.email !== 'editor@plvn.vn' && u.email !== 'vip@plvn.vn')
+        .map(u => ({ ...u, role: u.role === 'admin' ? 'admin' : 'user' }))
+    : defaultUsersList;
+
+if (usersList.length === 0) {
+    usersList = defaultUsersList;
+}
+
 let currentUser = JSON.parse(localStorage.getItem('epl_current_user'));
 if (currentUser === undefined) {
-    currentUser = usersList[3];
-    localStorage.setItem('epl_current_user', JSON.stringify(currentUser));
+    currentUser = usersList.find(u => u.role === 'user') || usersList[0];
+} else if (currentUser) {
+    if (currentUser.email === 'editor@plvn.vn' || currentUser.email === 'vip@plvn.vn') {
+        currentUser = usersList.find(u => u.role === 'user') || usersList[0];
+    } else {
+        currentUser.role = currentUser.role === 'admin' ? 'admin' : 'user';
+    }
 }
 
 function saveUsersState() {
@@ -61,17 +54,16 @@ function saveUsersState() {
     localStorage.setItem('epl_current_user', JSON.stringify(currentUser));
 }
 
+saveUsersState();
+
 function canAccessCms() {
-    return currentUser && (currentUser.role === 'admin' || currentUser.role === 'editor');
+    return Boolean(currentUser && currentUser.role === 'admin');
 }
 
-function canReadVip() {
-    return currentUser && ['admin', 'editor', 'vip'].includes(currentUser.role);
-}
-
-// Tự động chèn Modal Đăng nhập & Phân quyền vào mọi trang
+// Tự động chèn Modal Đăng nhập & Phân quyền (2 vai trò) vào mọi trang
 function injectAuthModal() {
-    if (document.getElementById('authModal')) return;
+    const existing = document.getElementById('authModal');
+    if (existing) existing.remove();
 
     const modalHtml = `
         <div class="modal" id="authModal" onclick="if(event.target===this) closeAuthModal()">
@@ -120,7 +112,7 @@ function injectAuthModal() {
                         <div class="form-row">
                             <div class="form-group">
                                 <label for="authRegPassword">Mật khẩu *</label>
-                                <input type="password" id="authRegPassword" placeholder="Tối thiểu 6 ký tự" minlength="4" required>
+                                <input type="password" id="authRegPassword" placeholder="Tối thiểu 4 ký tự" minlength="4" required>
                             </div>
                             <div class="form-group">
                                 <label for="authRegClub">CLB yêu thích</label>
@@ -142,34 +134,18 @@ function injectAuthModal() {
                     <div class="quick-role-grid">
                         <button type="button" class="role-card-btn role-admin" onclick="quickLoginRole('admin')">
                             <div class="role-card-top">
-                                <span>1. Quản trị viên (Admin)</span>
-                                <span class="role-tag">Full Quyền</span>
+                                <span>1. Quản trị viên</span>
+                                <span class="role-tag">Admin</span>
                             </div>
-                            <div class="role-card-desc">CMS, sửa/xóa mọi bài, ghim Hero, đổi tỷ số, phân quyền user</div>
-                        </button>
-
-                        <button type="button" class="role-card-btn role-editor" onclick="quickLoginRole('editor')">
-                            <div class="role-card-top">
-                                <span>2. Biên tập viên (Editor)</span>
-                                <span class="role-tag">Biên tập</span>
-                            </div>
-                            <div class="role-card-desc">Đăng bài, chỉ sửa/xóa bài của mình, duyệt bình luận</div>
-                        </button>
-
-                        <button type="button" class="role-card-btn role-vip" onclick="quickLoginRole('vip')">
-                            <div class="role-card-top">
-                                <span>3. Thành viên VIP</span>
-                                <span class="role-tag">VIP</span>
-                            </div>
-                            <div class="role-card-desc">Đọc bài phân tích VIP độc quyền, lưu bài, huy hiệu VIP</div>
+                            <div class="role-card-desc">Quản lý CMS, đăng/sửa/xóa bài viết, ghim Hero, đổi tỷ số, phân quyền</div>
                         </button>
 
                         <button type="button" class="role-card-btn role-user" onclick="quickLoginRole('user')">
                             <div class="role-card-top">
-                                <span>4. Độc giả thường</span>
-                                <span class="role-tag">User</span>
+                                <span>2. Độc giả</span>
+                                <span class="role-tag">Độc giả</span>
                             </div>
-                            <div class="role-card-desc">Đọc tin thường, lưu bài, bình luận (bị khóa bài VIP)</div>
+                            <div class="role-card-desc">Đọc tin tức, xem video highlight, lưu bài viết, bình luận</div>
                         </button>
                     </div>
                 </div>
@@ -245,7 +221,7 @@ function switchAuthTab(tab) {
 }
 
 function applyUserSession(userObj) {
-    currentUser = userObj;
+    currentUser = { ...userObj, role: userObj.role === 'admin' ? 'admin' : 'user' };
     saveUsersState();
     syncNavbarUser();
     initProfilePage();
@@ -291,7 +267,7 @@ function handleRegisterSubmit(e) {
         role: "user",
         favClub,
         phone: "",
-        bio: "Thành viên mới tại EPL News VN."
+        bio: "Độc giả mới tại EPL News VN."
     };
 
     usersList.push(newUser);
@@ -299,7 +275,8 @@ function handleRegisterSubmit(e) {
 }
 
 function quickLoginRole(roleKey) {
-    const account = usersList.find(u => u.role === roleKey) || defaultUsersList.find(u => u.role === roleKey);
+    const targetRole = roleKey === 'admin' ? 'admin' : 'user';
+    const account = usersList.find(u => u.role === targetRole) || defaultUsersList.find(u => u.role === targetRole);
     if (account) {
         applyUserSession(account);
     }
@@ -321,7 +298,6 @@ const newsData = [
         club: "Arsenal",
         image: "anh/anh1.jpg",
         video: "https://www.youtube.com/watch?v=aqz-KE-bpKQ",
-        isVip: false,
         authorEmail: "admin@plvn.vn",
         title: "Arsenal hạ gục Liverpool tại Emirates, chính thức phả hơi nóng vào ngôi đầu của Man City",
         excerpt: "Bàn thắng muộn của Bukayo Saka giúp Pháo thủ giành trọn 3 điểm quý giá trong trận cầu 6 điểm.",
@@ -338,11 +314,10 @@ const newsData = [
         club: "Man City",
         image: "anh/anh2.jpg",
         video: "https://www.youtube.com/watch?v=aqz-KE-bpKQ",
-        isVip: true,
-        authorEmail: "editor@plvn.vn",
-        title: "[Phân tích VIP] Giải mã hệ thống chuyển trạng thái giúp Erling Haaland cán mốc 15 bàn sau 12 vòng",
-        excerpt: "Bản đồ nhiệt và dữ liệu xG độc quyền cho thấy cách Pep Guardiola tối ưu hóa khoảng trống cho Haaland.",
-        meta: "Biên tập viên • 4 giờ trước",
+        authorEmail: "admin@plvn.vn",
+        title: "Giải mã hệ thống chuyển trạng thái giúp Erling Haaland cán mốc 15 bàn sau 12 vòng",
+        excerpt: "Bản đồ nhiệt và dữ liệu xG cho thấy cách Pep Guardiola tối ưu hóa khoảng trống cho Haaland.",
+        meta: "Quản trị viên • 4 giờ trước",
         content: "<p>Với cú hat-trick mới nhất vào lưới Brighton, Erling Haaland tiếp tục dẫn đầu danh sách Vua phá lưới Ngoại Hạng Anh với 15 pha lập công sau 12 trận. Trung bình cứ 68 phút thi đấu, tiền đạo của Man City lại điền tên mình lên bảng tỷ số.</p><br><p><b>Góc nhìn chiến thuật chuyên sâu:</b> Thay vì lùi sâu làm tường như giai đoạn đầu mùa, Haaland được yêu cầu ghim chặt giữa hai trung vệ đối phương để mở hành lang trong (half-space) cho Phil Foden và Bernardo Silva băng lên dứt điểm tuyến hai.</p>",
         comments: [
             { author: "Quốc Bảo", text: "Bài phân tích dữ liệu xG rất chi tiết và dễ hiểu!" }
@@ -354,11 +329,10 @@ const newsData = [
         club: "Man Utd",
         image: "anh/anh3.jpg",
         video: "",
-        isVip: false,
-        authorEmail: "editor@plvn.vn",
+        authorEmail: "admin@plvn.vn",
         title: "Man Utd hồi sinh mạnh mẽ dưới sơ đồ 3-4-2-1, hàng thủ giữ sạch lưới 3 trận liên tiếp",
         excerpt: "Sự chắc chắn nơi tuyến dưới đang trở thành bệ phóng giúp Quỷ đỏ áp sát nhóm dự Champions League.",
-        meta: "Biên tập viên • 6 giờ trước",
+        meta: "Quản trị viên • 6 giờ trước",
         content: "<p>Chiến thắng thuyết phục 2-0 trước Aston Villa đánh dấu trận giữ sạch lưới thứ 3 liên tiếp của Manchester United tại giải quốc nội. Khả năng pressing tầm cao và chuyển trạng thái nhanh giúp đội chủ sân Old Trafford kiểm soát hoàn toàn cuộc chơi.</p>",
         comments: []
     },
@@ -368,9 +342,8 @@ const newsData = [
         club: "Chelsea",
         image: "anh/anh4.jpg",
         video: "",
-        isVip: true,
         authorEmail: "admin@plvn.vn",
-        title: "[Hồ sơ mật VIP] Chi tiết điều khoản giải phóng 70 triệu bảng trong thương vụ mục tiêu của Chelsea",
+        title: "Chi tiết điều khoản giải phóng 70 triệu bảng trong thương vụ mục tiêu của Chelsea",
         excerpt: "Tiết lộ cấu trúc thanh toán và mức lương đề xuất trong bản hợp đồng 6 năm mà The Blues chuẩn bị kích hoạt.",
         meta: "Quản trị viên • 8 giờ trước",
         content: "<p>Thị trường chuyển nhượng mùa Đông hứa hẹn sẽ vô cùng sôi động khi cả Chelsea, Liverpool và Arsenal đều cử tuyển trạch viên theo dõi sát sao màn trình diễn của ngôi sao tuyến giữa đang tỏa sáng tại Bồ Đào Nha.</p><br><p>Theo nguồn tin nội bộ từ London, Chelsea sẵn sàng kích hoạt điều khoản trả góp thành 3 đợt kèm phụ phí theo thành tích vô địch Champions League để vượt mặt các đối thủ cạnh tranh trực tiếp.</p>",
@@ -382,7 +355,6 @@ const newsData = [
         club: "Liverpool",
         image: "anh/anh5.jpg",
         video: "",
-        isVip: false,
         authorEmail: "admin@plvn.vn",
         title: "Liverpool cập nhật tình hình thể lực của các trụ cột trước đại chiến với Man City",
         excerpt: "HLV Arne Slot tự tin toàn đội sẽ có lực lượng mạnh nhất cho trận thư hùng tại Anfield tuần tới.",
@@ -396,11 +368,10 @@ const newsData = [
         club: "Tottenham",
         image: "anh/anh6.jpg",
         video: "",
-        isVip: false,
-        authorEmail: "editor@plvn.vn",
+        authorEmail: "admin@plvn.vn",
         title: "Nhận định Tottenham vs West Ham: Đại chiến Derby London rực lửa bàn thắng",
         excerpt: "Cả hai đội bóng thủ đô đều sở hữu lối chơi tấn công cởi mở và sẵn sàng đôi công.",
-        meta: "Biên tập viên • 12 giờ trước",
+        meta: "Quản trị viên • 12 giờ trước",
         content: "<p>Tottenham đang có phong độ ghi bàn ấn tượng trên sân nhà với trung bình 2.6 bàn/trận. Trong khi đó, West Ham luôn cực kỳ nguy hiểm ở các tình huống phản công nhanh và bóng bổng.</p>",
         comments: []
     }
@@ -445,7 +416,7 @@ const schedules = {
     ]
 };
 
-// ================= DỮ LIẾT CHI TIẾT TRẬN ĐẤU =================
+// ================= DỮ LIỆU CHI TIẾT TRẬN ĐẤU =================
 const matchDetailsData = {
     "Arsenal-Liverpool": {
         round: "Vòng 12 • Premier League",
@@ -663,7 +634,7 @@ let currentScoutPos = 'all';
 let activeArticleId = 0;
 let savedArticleIds = JSON.parse(localStorage.getItem('epl_saved_articles')) || [0, 1];
 
-// ================= PHÁT VIDEO HIGHLIGHT & MODAL BÀI VIẾT (CÓ KHÓA VIP) =================
+// ================= PHÁT VIDEO HIGHLIGHT & MODAL BÀI VIẾT =================
 function getVideoEmbedHtml(videoUrl) {
     if (!videoUrl) return '';
     const url = videoUrl.trim();
@@ -691,8 +662,7 @@ function openArticle(id) {
     if (!art || !modal) return;
 
     activeArticleId = id;
-    document.getElementById('modalTag').innerHTML =
-        `${art.cat} • ${art.club} ${art.isVip ? `<span class="vip-article-badge">👑 VIP</span>` : ''}`;
+    document.getElementById('modalTag').innerText = `${art.cat} • ${art.club}`;
     document.getElementById('modalTitle').innerText = art.title;
     document.getElementById('modalMeta').innerText = art.meta;
 
@@ -700,9 +670,11 @@ function openArticle(id) {
     const videoBox = document.getElementById('modalVideoBox');
     const bodyEl = document.getElementById('modalBody');
 
-    const lockedForUser = Boolean(art.isVip) && !canReadVip();
-
-    if (lockedForUser) {
+    if (art.video && videoBox) {
+        if (coverImg) coverImg.style.display = 'none';
+        videoBox.innerHTML = getVideoEmbedHtml(art.video);
+        videoBox.style.display = 'block';
+    } else {
         if (videoBox) {
             videoBox.innerHTML = '';
             videoBox.style.display = 'none';
@@ -711,34 +683,8 @@ function openArticle(id) {
             coverImg.src = art.image;
             coverImg.style.display = 'block';
         }
-        bodyEl.innerHTML = `
-            <p style="font-weight:600; color:#444;">${art.excerpt}</p>
-            <div class="vip-lock-box">
-                <div style="font-size:32px; margin-bottom:6px;">👑</div>
-                <h4>Nội dung phân tích chuyên sâu dành riêng cho Thành viên VIP</h4>
-                <p>Tài khoản hiện tại của bạn chưa có quyền đọc bài viết VIP. Hãy đăng nhập bằng tài khoản <b>Thành viên VIP</b>, <b>Biên tập viên</b> hoặc <b>Quản trị viên</b> để mở khóa toàn bộ nội dung và video độc quyền.</p>
-                <button type="button" class="btn-save-profile" onclick="closeModal(); openAuthModal();">
-                    🔐 Đăng nhập / Chuyển sang tài khoản VIP
-                </button>
-            </div>
-        `;
-    } else {
-        if (art.video && videoBox) {
-            if (coverImg) coverImg.style.display = 'none';
-            videoBox.innerHTML = getVideoEmbedHtml(art.video);
-            videoBox.style.display = 'block';
-        } else {
-            if (videoBox) {
-                videoBox.innerHTML = '';
-                videoBox.style.display = 'none';
-            }
-            if (coverImg) {
-                coverImg.src = art.image;
-                coverImg.style.display = 'block';
-            }
-        }
-        bodyEl.innerHTML = art.content;
     }
+    bodyEl.innerHTML = art.content;
 
     const commentNameInput = document.getElementById('commentName');
     if (commentNameInput && currentUser && !commentNameInput.value) {
@@ -969,10 +915,7 @@ function renderHomeNews(clubFilter = 'all') {
             </div>
             <div class="news-body">
                 <div>
-                    <div class="news-tag">
-                        ${art.cat}
-                        ${art.isVip ? `<span class="vip-article-badge">👑 VIP</span>` : ''}
-                    </div>
+                    <div class="news-tag">${art.cat}</div>
                     <h3 class="news-title">${art.title}</h3>
                     <p class="news-excerpt">${art.excerpt}</p>
                 </div>
@@ -1041,10 +984,7 @@ function renderAllNews(list) {
             </div>
             <div class="news-body">
                 <div>
-                    <div class="news-tag">
-                        ${item.cat}
-                        ${item.isVip ? `<span class="vip-article-badge">👑 VIP</span>` : ''}
-                    </div>
+                    <div class="news-tag">${item.cat}</div>
                     <h3 class="news-title">${item.title}</h3>
                     <p class="news-excerpt">${item.excerpt}</p>
                 </div>
@@ -1070,11 +1010,7 @@ function searchNews() {
     const filtered = newsData.filter(item => {
         const matchCat =
             currentCat === 'all' ||
-            (currentCat === 'video'
-                ? Boolean(item.video)
-                : currentCat === 'vip'
-                    ? Boolean(item.isVip)
-                    : item.cat === currentCat);
+            (currentCat === 'video' ? Boolean(item.video) : item.cat === currentCat);
         const matchText = item.title.toLowerCase().includes(keyword) || item.club.toLowerCase().includes(keyword);
         return matchCat && matchText;
     });
@@ -1402,7 +1338,7 @@ function initGlobalSearch() {
         } else {
             dropdown.innerHTML = results.map(item => `
                 <div class="search-item" onclick="selectSearchResult(${item.id})">
-                    <div class="search-item-meta">${item.club.toUpperCase()} • ${item.cat} ${item.isVip ? '• 👑 VIP' : ''}</div>
+                    <div class="search-item-meta">${item.club.toUpperCase()} • ${item.cat}</div>
                     <div class="search-item-title">${item.title}</div>
                 </div>
             `).join('');
@@ -1629,7 +1565,7 @@ function renderUserComments() {
     `).join('');
 }
 
-// ================= TRANG QUẢN TRỊ (ADMIN CMS + PHÂN QUYỀN) =================
+// ================= TRANG QUẢN TRỊ (ADMIN CMS) =================
 let currentAdminRound = 'v12';
 
 function switchAdminTab(tabName, btn) {
@@ -1642,9 +1578,23 @@ function switchAdminTab(tabName, btn) {
 }
 
 function initAdminPage() {
+    const clubSelect = document.getElementById('adminNewsClub');
+    if (clubSelect) {
+        clubSelect.innerHTML = clubsData
+            .map(c => `<option value="${c.short}">${c.name}</option>`)
+            .join('');
+    }
+
     const wrapper = document.getElementById('adminMainWrapper');
     const denied = document.getElementById('adminAccessDenied');
-    if (!wrapper || !denied) return;
+    if (!wrapper || !denied) {
+        renderAdminDashboard();
+        renderAdminNewsTable();
+        renderAdminMatches('v12');
+        renderAdminCommentsTable();
+        renderAdminUsersTable();
+        return;
+    }
 
     if (!canAccessCms()) {
         wrapper.style.display = 'none';
@@ -1655,26 +1605,9 @@ function initAdminPage() {
     wrapper.style.display = 'grid';
     denied.style.display = 'none';
 
-    const isAdmin = currentUser.role === 'admin';
     const roleLabelEl = document.getElementById('adminCurrentRoleLabel');
     if (roleLabelEl) {
-        roleLabelEl.innerText = isAdmin
-            ? "Quản trị viên (Admin - Toàn quyền)"
-            : "Biên tập viên (Editor - Quản lý bài viết & bình luận)";
-    }
-
-    const menuMatches = document.getElementById('adminMenuMatches');
-    const menuUsers = document.getElementById('adminMenuUsers');
-    const menuReset = document.getElementById('adminMenuReset');
-    if (menuMatches) menuMatches.style.display = isAdmin ? 'block' : 'none';
-    if (menuUsers) menuUsers.style.display = isAdmin ? 'block' : 'none';
-    if (menuReset) menuReset.style.display = isAdmin ? 'block' : 'none';
-
-    const clubSelect = document.getElementById('adminNewsClub');
-    if (clubSelect) {
-        clubSelect.innerHTML = clubsData
-            .map(c => `<option value="${c.short}">${c.name}</option>`)
-            .join('');
+        roleLabelEl.innerText = "Quản trị viên (Admin - Toàn quyền)";
     }
 
     renderAdminDashboard();
@@ -1711,7 +1644,6 @@ function renderAdminDashboard() {
                 <td><b>#${n.id}</b></td>
                 <td>
                     ${n.title}
-                    ${n.isVip ? '<span class="vip-article-badge">👑 VIP</span>' : ''}
                     ${n.video ? '<span style="color:var(--pl-pink); font-weight:800; margin-left:4px;">[▶ Video]</span>' : ''}
                 </td>
                 <td><span class="badge">${n.cat}</span></td>
@@ -1724,43 +1656,32 @@ function renderAdminDashboard() {
 
 function renderAdminNewsTable() {
     const tbody = document.getElementById('adminAllNewsBody');
-    if (!tbody || !currentUser) return;
+    if (!tbody) return;
 
-    const isAdmin = currentUser.role === 'admin';
-
-    tbody.innerHTML = newsData.map((n, index) => {
-        const canModify = isAdmin || (n.authorEmail && n.authorEmail.toLowerCase() === currentUser.email.toLowerCase());
-        return `
-            <tr>
-                <td><img src="${n.image}" class="admin-thumb" alt=""></td>
-                <td>
-                    <b>${n.title}</b>
-                    ${index === 0 ? '<span style="display:inline-block; margin-left:6px; background:var(--pl-green); color:var(--pl-purple); font-size:11px; font-weight:800; padding:1px 6px; border-radius:4px;">📌 HERO</span>' : ''}
-                    ${n.isVip ? '<span class="vip-article-badge">👑 VIP</span>' : ''}
-                    ${n.video ? '<span style="display:inline-block; margin-left:6px; background:var(--pl-pink); color:#fff; font-size:11px; padding:1px 6px; border-radius:4px;">▶ Video</span>' : ''}
-                    <br><span style="font-size:12px; color:#777;">${n.meta}</span>
-                </td>
-                <td>${n.cat}</td>
-                <td><b>${n.club}</b></td>
-                <td>
-                    <div style="display:flex; gap:6px; white-space:nowrap;">
-                        ${isAdmin && index !== 0 ? `<button type="button" class="btn-admin-pin" onclick="adminPinHero(${n.id})" title="Đưa lên tin chính Trang chủ">📌 Ghim Hero</button>` : ''}
-                        ${canModify
-                            ? `
-                                <button type="button" class="btn-admin-sm" onclick="adminEditNews(${n.id})">✏️ Sửa</button>
-                                <button type="button" class="btn-admin-del" onclick="adminDeleteNews(${n.id})">🗑️ Xóa</button>
-                              `
-                            : `<span style="font-size:12px; color:#999;">Chỉ xem (Bài của Admin)</span>`
-                        }
-                    </div>
-                </td>
-            </tr>
-        `;
-    }).join('');
+    tbody.innerHTML = newsData.map((n, index) => `
+        <tr>
+            <td><img src="${n.image}" class="admin-thumb" alt=""></td>
+            <td>
+                <b>${n.title}</b>
+                ${index === 0 ? '<span style="display:inline-block; margin-left:6px; background:var(--pl-green); color:var(--pl-purple); font-size:11px; font-weight:800; padding:1px 6px; border-radius:4px;">📌 HERO</span>' : ''}
+                ${n.video ? '<span style="display:inline-block; margin-left:6px; background:var(--pl-pink); color:#fff; font-size:11px; padding:1px 6px; border-radius:4px;">▶ Video</span>' : ''}
+                <br><span style="font-size:12px; color:#777;">${n.meta}</span>
+            </td>
+            <td>${n.cat}</td>
+            <td><b>${n.club}</b></td>
+            <td>
+                <div style="display:flex; gap:6px; white-space:nowrap;">
+                    ${index !== 0 ? `<button type="button" class="btn-admin-pin" onclick="adminPinHero(${n.id})" title="Đưa lên tin chính Trang chủ">📌 Ghim Hero</button>` : ''}
+                    <button type="button" class="btn-admin-sm" onclick="adminEditNews(${n.id})">✏️ Sửa</button>
+                    <button type="button" class="btn-admin-del" onclick="adminDeleteNews(${n.id})">🗑️ Xóa</button>
+                </div>
+            </td>
+        </tr>
+    `).join('');
 }
 
 function adminPinHero(id) {
-    if (!currentUser || currentUser.role !== 'admin') return;
+    if (!canAccessCms()) return;
     const idx = newsData.findIndex(n => n.id === id);
     if (idx > 0) {
         const [item] = newsData.splice(idx, 1);
@@ -1788,8 +1709,6 @@ function adminEditNews(id) {
     document.getElementById('adminNewsImage').value = art.image;
     const videoInput = document.getElementById('adminNewsVideo');
     if (videoInput) videoInput.value = art.video || '';
-    const accessSelect = document.getElementById('adminNewsAccess');
-    if (accessSelect) accessSelect.value = art.isVip ? 'true' : 'false';
     document.getElementById('adminNewsExcerpt').value = art.excerpt;
     document.getElementById('adminNewsContent').value = plainContent;
 
@@ -1832,7 +1751,6 @@ function adminAddNews(e) {
     const cat = document.getElementById('adminNewsCat').value;
     const image = document.getElementById('adminNewsImage').value.trim();
     const video = document.getElementById('adminNewsVideo') ? document.getElementById('adminNewsVideo').value.trim() : '';
-    const isVip = document.getElementById('adminNewsAccess') ? document.getElementById('adminNewsAccess').value === 'true' : false;
     const excerpt = document.getElementById('adminNewsExcerpt').value.trim();
     const rawContent = document.getElementById('adminNewsContent').value.trim();
 
@@ -1852,7 +1770,6 @@ function adminAddNews(e) {
                 club,
                 image,
                 video,
-                isVip,
                 title,
                 excerpt,
                 content: formattedContent
@@ -1870,7 +1787,6 @@ function adminAddNews(e) {
             club,
             image,
             video,
-            isVip,
             authorEmail,
             title,
             excerpt,
@@ -2005,10 +1921,8 @@ function renderAdminUsersTable() {
                 <td><span class="nav-role-pill" style="background:${rInfo.bg}; color:${rInfo.color};">${rInfo.label}</span></td>
                 <td>
                     <select class="admin-score-input" style="width:165px;" onchange="adminChangeUserRole(${u.id}, this.value)">
-                        <option value="admin" ${u.role === 'admin' ? 'selected' : ''}>1. Quản trị viên (Admin)</option>
-                        <option value="editor" ${u.role === 'editor' ? 'selected' : ''}>2. Biên tập viên (Editor)</option>
-                        <option value="vip" ${u.role === 'vip' ? 'selected' : ''}>3. Thành viên VIP</option>
-                        <option value="user" ${u.role === 'user' ? 'selected' : ''}>4. Độc giả thường</option>
+                        <option value="admin" ${u.role === 'admin' ? 'selected' : ''}>1. Quản trị viên</option>
+                        <option value="user" ${u.role === 'user' ? 'selected' : ''}>2. Độc giả</option>
                     </select>
                 </td>
             </tr>
@@ -2016,30 +1930,19 @@ function renderAdminUsersTable() {
     }).join('');
 }
 
-function initAdminPage() {
-    const clubSelect = document.getElementById('adminNewsClub');
-    if (clubSelect) {
-        clubSelect.innerHTML = clubsData
-            .map(c => `<option value="${c.short}">${c.name}</option>`)
-            .join('');
-    }
+function adminChangeUserRole(userId, newRole) {
+    if (!canAccessCms()) return;
+    const target = usersList.find(u => u.id === userId);
+    if (!target) return;
 
-    const wrapper = document.getElementById('adminMainWrapper');
-    const denied = document.getElementById('adminAccessDenied');
-    if (!wrapper || !denied) {
-        renderAdminDashboard();
-        renderAdminNewsTable();
-        renderAdminMatches('v12');
-        renderAdminCommentsTable();
-        renderAdminUsersTable();
-        return;
+    target.role = newRole === 'admin' ? 'admin' : 'user';
+    if (currentUser && currentUser.id === userId) {
+        currentUser.role = target.role;
     }
-
-    if (!canAccessCms()) {
-        wrapper.style.display = 'none';
-        denied.style.display = 'block';
-        return;
-    }
+    saveUsersState();
+    syncNavbarUser();
+    renderAdminUsersTable();
+    initAdminPage();
 }
 
 function resetDefaultData() {
