@@ -2256,3 +2256,75 @@ footer {
         grid-template-columns: 1fr;
     }
 }
+
+
+
+/* ================= FIX THANH ĐIỀU HƯỚNG 1 HÀNG NGANG ================= */
+.navbar .nav-container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: nowrap;
+    gap: 14px;
+}
+
+.navbar .logo {
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.navbar .nav-links {
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.navbar .nav-links a {
+    white-space: nowrap;
+    padding: 7px 11px;
+    font-size: 13.5px;
+}
+
+.navbar .nav-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 10px;
+    flex-shrink: 0;
+}
+
+.navbar .nav-search input {
+    width: 155px;
+}
+
+.navbar .nav-user-btn {
+    white-space: nowrap;
+}
+
+/* ================= CHIA CỘT CHUYÊN MỤC FOOTER (3 - 3) ================= */
+footer ul.footer-links-2col {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(150px, max-content));
+    gap: 8px 28px;
+    padding: 0;
+    list-style: none;
+}
+
+@media (max-width: 1024px) {
+    .navbar .nav-container {
+        flex-wrap: wrap;
+    }
+    .navbar .nav-links {
+        flex-wrap: wrap;
+    }
+}
+
+@media (max-width: 600px) {
+    footer ul.footer-links-2col {
+        grid-template-columns: 1fr;
+    }
+}

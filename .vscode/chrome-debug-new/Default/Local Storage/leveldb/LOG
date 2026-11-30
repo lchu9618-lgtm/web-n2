@@ -1,3 +1,6 @@
-2026/11/28-08:47:14.178 38ac Reusing MANIFEST D:\tintucNHA\.vscode\chrome-debug-new\Default\Local Storage\leveldb/MANIFEST-000001
-2026/11/28-08:47:14.179 38ac Recovering log #36
-2026/11/28-08:47:14.182 38ac Reusing old log D:\tintucNHA\.vscode\chrome-debug-new\Default\Local Storage\leveldb/000036.log 
+2026/11/30-15:57:36.726 2fd8 Reusing MANIFEST D:\tintucNHA\.vscode\chrome-debug-new\Default\Local Storage\leveldb/MANIFEST-000001
+2026/11/30-15:57:36.744 2fd8 Recovering log #36
+2026/11/30-15:57:36.752 2fd8 Reusing old log D:\tintucNHA\.vscode\chrome-debug-new\Default\Local Storage\leveldb/000036.log 
+2026/11/30-15:57:56.935 6278 Level-0 table #39: started
+2026/11/30-15:57:56.940 6278 Level-0 table #39: 25119 bytes OK
+2026/11/30-15:57:56.942 6278 Delete type=0 #36
