@@ -20,14 +20,17 @@
             <li><a href="tintuc.html">Tin tức</a></li>
             <li><a href="lichthidau.html">Lịch thi đấu</a></li>
             <li><a href="bangxephang.html">Bảng xếp hạng</a></li>
+            <li><a href="chuyennhuong.html">Chuyển nhượng</a></li>
+            <li><a href="doibong.html">Đội bóng</a></li>
             <li><a href="tuyentrachvien.html">Tuyển trạch viên</a></li>
             <li><a href="quantri.html" class="active">Quản trị</a></li>
         </ul>
         <div class="nav-actions">
-            <a href="nguoidung.html" class="nav-user-btn">
-                <span class="nav-user-avatar">AD</span>
-                <span class="nav-user-text">Admin</span>
-            </a>
+            <button type="button" class="nav-user-btn" id="navUserBtn" onclick="openAuthModal()">
+                <span class="nav-user-avatar" id="navUserAvatar">AD</span>
+                <span class="nav-user-text" id="navUserName">Admin</span>
+                <span class="nav-role-pill" id="navUserRoleBadge">ADMIN</span>
+            </button>
         </div>
     </nav>
 </header>
@@ -35,12 +38,12 @@
 <div class="admin-layout">
     <aside class="admin-sidebar">
         <div class="admin-brand">BẢNG ĐIỀU KHIỂN</div>
-        <button class="admin-nav-btn active" onclick="switchAdminTab('dashboard', this)">📊 Tổng quan hệ thống</button>
-        <button class="admin-nav-btn" onclick="switchAdminTab('news', this)">📰 Quản lý bài viết</button>
-        <button class="admin-nav-btn" onclick="switchAdminTab('matches', this)">⚽ Cập nhật tỷ số</button>
-        <button class="admin-nav-btn" onclick="switchAdminTab('comments', this)">💬 Kiểm duyệt bình luận</button>
+        <button type="button" class="admin-nav-btn active" onclick="switchAdminTab('dashboard', this)">📊 Tổng quan hệ thống</button>
+        <button type="button" class="admin-nav-btn" onclick="switchAdminTab('news', this)">📰 Quản lý bài viết</button>
+        <button type="button" class="admin-nav-btn" onclick="switchAdminTab('matches', this)">⚽ Cập nhật tỷ số</button>
+        <button type="button" class="admin-nav-btn" onclick="switchAdminTab('comments', this)">💬 Kiểm duyệt bình luận</button>
         <hr class="admin-divider">
-        <button class="admin-nav-btn btn-reset-data" onclick="resetDefaultData()">🔄 Khôi phục dữ liệu gốc</button>
+        <button type="button" class="admin-nav-btn btn-reset-data" onclick="resetDefaultData()">🔄 Khôi phục dữ liệu gốc</button>
     </aside>
 
     <main class="admin-main">
@@ -76,7 +79,7 @@
             <div class="widget">
                 <div class="widget-title">
                     <span>Bài viết mới xuất bản gần đây</span>
-                    <button class="btn-admin-sm" onclick="switchAdminTab('news', document.querySelectorAll('.admin-nav-btn')[1])">+ Đăng bài mới</button>
+                    <button type="button" class="btn-admin-sm" onclick="switchAdminTab('news', document.querySelectorAll('.admin-nav-btn')[1])">+ Đăng bài mới</button>
                 </div>
                 <div class="table-card" style="box-shadow: none;">
                     <table class="admin-table">
@@ -183,8 +186,8 @@
             </div>
 
             <div class="round-tabs">
-                <button class="round-btn active" onclick="switchAdminRound('v12', this)">Vòng 12</button>
-                <button class="round-btn" onclick="switchAdminRound('v13', this)">Vòng 13</button>
+                <button type="button" class="round-btn active" onclick="switchAdminRound('v12', this)">Vòng 12</button>
+                <button type="button" class="round-btn" onclick="switchAdminRound('v13', this)">Vòng 13</button>
             </div>
 
             <div class="widget">

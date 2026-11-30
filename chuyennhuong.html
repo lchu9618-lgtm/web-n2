@@ -13,7 +13,7 @@
         <span>Mùa giải <b>2026/27</b> • Cập nhật liên tục 24/7</span>
         <div class="top-bar-right">
             <span>Vòng 12 • Premier League</span>
-            <a href="quantri.html" class="top-admin-link">⚙️ Quản trị</a>
+            <a href="quantri.html" id="topAdminLink" class="top-admin-link">⚙️ Quản trị</a>
         </div>
     </div>
     <nav class="navbar">
@@ -23,14 +23,14 @@
             <li><a href="tintuc.html">Tin tức</a></li>
             <li><a href="lichthidau.html">Lịch thi đấu</a></li>
             <li><a href="bangxephang.html">Bảng xếp hạng</a></li>
-            <li><a href="doibong.html">Đội bóng</a></li>
             <li><a href="chuyennhuong.html" class="active">Chuyển nhượng</a></li>
+            <li><a href="doibong.html">Đội bóng</a></li>
             <li><a href="tuyentrachvien.html">Tuyển trạch viên</a></li>
         </ul>
         <div class="nav-actions">
             <div class="nav-search">
                 <input type="text" id="globalSearchInput" placeholder="Tìm tin tức, CLB..." autocomplete="off">
-                <button type="button" onclick="submitGlobalSearch()">🔍</button>
+                <button type="button" onclick="submitGlobalSearch()" title="Tìm kiếm">🔍</button>
                 <div class="search-dropdown" id="searchDropdown"></div>
             </div>
             <button type="button" class="nav-user-btn" id="navUserBtn" onclick="openAuthModal()">
@@ -119,16 +119,17 @@
     </aside>
 </main>
 
-<div class="modal" id="articleModal">
+<div class="modal" id="articleModal" onclick="if(event.target===this) closeModal()">
     <div class="modal-content">
         <span class="close-btn" onclick="closeModal()">&times;</span>
         <div class="modal-top-bar">
-            <span id="modalTag" class="hero-badge" style="margin-bottom: 0;"></span>
+            <span id="modalTag" class="badge" style="margin-bottom: 0;"></span>
             <button type="button" id="modalBookmarkBtn" class="btn-bookmark" onclick="toggleSaveCurrentArticle()">🔖 Lưu bài viết</button>
         </div>
         <h2 id="modalTitle" style="margin: 10px 0 6px; color: var(--pl-purple);"></h2>
         <p id="modalMeta" style="font-size: 13px; color: #777;"></p>
         <img id="modalCover" class="modal-cover" src="" alt="Ảnh bài viết">
+        <div id="modalVideoBox" class="modal-video-box" style="display:none;"></div>
         <div id="modalBody" style="line-height: 1.8; font-size: 15px;"></div>
 
         <div class="comment-section">
@@ -144,6 +145,31 @@
 </div>
 
 <footer>
+    <div class="footer-grid">
+        <div>
+            <h4>EPL NEWS VN</h4>
+            <p style="font-size:14px;">Chuyên trang tin tức, lịch thi đấu và dữ liệu chuyển nhượng Ngoại Hạng Anh.</p>
+        </div>
+        <div>
+            <h4>Chuyên mục</h4>
+            <ul class="footer-links-2col">
+                <li><a href="trangchu.html">Trang chủ</a></li>
+                <li><a href="tintuc.html">Tin nóng 24/7</a></li>
+                <li><a href="lichthidau.html">Lịch thi đấu &amp; Kết quả</a></li>
+                <li><a href="bangxephang.html">Bảng xếp hạng</a></li>
+                <li><a href="chuyennhuong.html">Chuyển nhượng</a></li>
+                <li><a href="doibong.html">Danh sách 20 CLB</a></li>
+                <li><a href="tuyentrachvien.html">Tuyển trạch viên</a></li>
+            </ul>
+        </div>
+        <div>
+            <h4>Hệ thống</h4>
+            <ul>
+                <li><a href="nguoidung.html">Tài khoản cá nhân</a></li>
+                <li><a href="quantri.html">Quản trị nội dung (CMS)</a></li>
+            </ul>
+        </div>
+    </div>
     <div class="copyright">© 2026 EPL News VN - Chuyên trang chuyển nhượng Ngoại Hạng Anh.</div>
 </footer>
 
